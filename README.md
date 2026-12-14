@@ -85,7 +85,7 @@ opkg install /tmp/luci-i18n-sidestore-loopback-zh-cn_*_all.ipk
 /usr/sbin/sidestore-loopback status
 /usr/sbin/sidestore-loopback logs 200
 /usr/sbin/sidestore-loopback rules
-logread -e sslp
+logread -e 'sslp IN='
 ```
 
 ## 工作原理
