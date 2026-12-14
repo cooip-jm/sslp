@@ -62,9 +62,15 @@ jobs:
           path: release
           merge-multiple: true
 
-      - name: Generate checksums
+      - name: Normalize asset names and generate checksums
         working-directory: release
-        run: sha256sum *.ipk *.apk > SHA256SUMS
+        run: |
+          for file in *; do
+            case "$file" in
+              *~*) mv -- "$file" "${file//~/.}" ;;
+            esac
+          done
+          sha256sum *.ipk *.apk > SHA256SUMS
 
       - name: Upload release assets
         uses: softprops/action-gh-release@v2
