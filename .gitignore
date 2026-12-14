@@ -1,0 +1,6 @@
+artifacts/
+.sdk-work/
+*.ipk
+*.apk
+*.tar.zst
+.DS_Store

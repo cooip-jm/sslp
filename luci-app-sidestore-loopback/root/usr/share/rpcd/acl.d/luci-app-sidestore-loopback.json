@@ -1,0 +1,17 @@
+{
+	"luci-app-sidestore-loopback": {
+		"description": "Grant access to SideStore Loopback status and configuration",
+		"read": {
+			"file": {
+				"/usr/sbin/sidestore-loopback": [ "exec" ]
+			},
+			"uci": [ "sidestore_loopback" ]
+		},
+		"write": {
+			"uci": [ "sidestore_loopback" ],
+			"ubus": {
+				"rc": [ "init" ]
+			}
+		}
+	}
+}

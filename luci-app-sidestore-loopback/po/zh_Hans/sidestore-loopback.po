@@ -1,0 +1,114 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-sidestore-loopback 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/cooip-jm/sslp/issues\n"
+"PO-Revision-Date: 2026-12-14 22:00+0800\n"
+"Last-Translator: cooip-jm\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "SideStore Loopback"
+msgstr "SideStore Loopback"
+
+msgid "Reflect SideStore loopback packets on this router. This replaces StosVPN, LocalDevVPN or the SideStore WireGuard tunnel while the iOS device is on this LAN; it does not sign apps or handle Apple accounts."
+msgstr "在路由器上反射 SideStore Loopback 数据包。iOS 设备位于此局域网时，可替代 StosVPN、LocalDevVPN 或 SideStore WireGuard 隧道；本插件不签名应用，也不处理 Apple 账户。"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Enable loopback"
+msgstr "启用 Loopback"
+
+msgid "Install the nftables reflection rule. Disable StosVPN, LocalDevVPN and other SideStore VPN tunnels on the iOS device to avoid routing conflicts."
+msgstr "安装 nftables 反射规则。请在 iOS 设备上关闭 StosVPN、LocalDevVPN 及其他 SideStore VPN 隧道，避免路由冲突。"
+
+msgid "Allowed networks"
+msgstr "允许的网络"
+
+msgid "Only packets entering through these OpenWrt networks are reflected. The default lan setting prevents WAN-side triggering."
+msgstr "仅反射从这些 OpenWrt 网络进入的数据包。默认的 lan 设置可防止从 WAN 侧触发。"
+
+msgid "SideStore virtual address"
+msgstr "SideStore 虚拟地址"
+
+msgid "Keep 10.7.0.1 unless your SideStore version explicitly uses a different loopback address."
+msgstr "除非当前 SideStore 版本明确使用其他 Loopback 地址，否则请保持 10.7.0.1。"
+
+msgid "Record loopback activity"
+msgstr "记录 Loopback 活动"
+
+msgid "Write sampled packet headers to the OpenWrt in-memory system log. No Apple ID, app content or payload is recorded."
+msgstr "将采样数据包头写入 OpenWrt 内存系统日志，不记录 Apple ID、应用内容或数据载荷。"
+
+msgid "Maximum log entries per minute"
+msgstr "每分钟最多日志条数"
+
+msgid "Rate limit prevents log flooding during refreshes. Allowed range: 1–1000."
+msgstr "限速可避免刷新期间日志泛滥，允许范围为 1–1000。"
+
+msgid "Runtime status"
+msgstr "运行状态"
+
+msgid "Active"
+msgstr "已启用"
+
+msgid "Inactive"
+msgstr "未启用"
+
+msgid "Rule status"
+msgstr "规则状态"
+
+msgid "Virtual address"
+msgstr "虚拟地址"
+
+msgid "Networks / devices"
+msgstr "网络 / 设备"
+
+msgid "Unavailable"
+msgstr "不可用"
+
+msgid "Autostart"
+msgstr "开机启动"
+
+msgid "Enabled"
+msgstr "已开启"
+
+msgid "Disabled"
+msgstr "已关闭"
+
+msgid "Package version"
+msgstr "软件包版本"
+
+msgid "Unknown"
+msgstr "未知"
+
+msgid "Restart rules"
+msgstr "重启规则"
+
+msgid "Stop rules"
+msgstr "停止规则"
+
+msgid "Disable autostart"
+msgstr "关闭开机启动"
+
+msgid "Enable autostart"
+msgstr "开启开机启动"
+
+msgid "No loopback records yet. Enable logging, then refresh an app in SideStore and press Refresh records."
+msgstr "暂无 Loopback 记录。请开启记录功能，在 SideStore 中刷新应用，然后点击“刷新记录”。"
+
+msgid "Refresh records"
+msgstr "刷新记录"
+
+msgid "No loopback records yet."
+msgstr "暂无 Loopback 记录。"
+
+msgid "Loopback records"
+msgstr "Loopback 记录"
+
+msgid "Latest sampled kernel log entries (up to 500 lines). Records disappear after a reboot or when the system log ring buffer wraps; this view is for diagnostics, not a complete audit."
+msgstr "显示最新的采样内核日志（最多 500 行）。重启或系统日志环形缓冲区覆盖后记录会消失；此页面用于诊断，不是完整审计日志。"

@@ -1,0 +1,11 @@
+#!/bin/sh
+
+uci -q batch <<'EOF'
+delete ucitrack.@sidestore_loopback[-1]
+add ucitrack sidestore_loopback
+set ucitrack.@sidestore_loopback[-1].init=sidestore-loopback
+commit ucitrack
+EOF
+
+rm -f /tmp/luci-indexcache.*
+exit 0

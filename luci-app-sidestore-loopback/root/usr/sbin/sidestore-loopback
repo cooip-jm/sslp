@@ -1,0 +1,182 @@
+#!/bin/sh
+# SideStore Loopback for OpenWrt - nftables control helper
+
+. /lib/functions.sh
+. /lib/functions/network.sh
+
+CONFIG="sidestore_loopback"
+SECTION="global"
+TABLE="sidestore_loopback"
+NFT="/usr/sbin/nft"
+VERSION="1.0.0"
+
+load_settings() {
+	ENABLED=1
+	FAKE_IP="10.7.0.1"
+	LOG_ENABLED=1
+	LOG_RATE=30
+	NETWORKS=""
+
+	config_load "$CONFIG"
+	config_get_bool ENABLED "$SECTION" enabled 1
+	config_get FAKE_IP "$SECTION" fake_ip "10.7.0.1"
+	config_get_bool LOG_ENABLED "$SECTION" log_enabled 1
+	config_get LOG_RATE "$SECTION" log_rate 30
+
+	append_network() {
+		NETWORKS="${NETWORKS}${NETWORKS:+ }$1"
+	}
+	config_foreach append_network network
+	[ -n "$NETWORKS" ] || NETWORKS="lan"
+
+	case "$LOG_RATE" in
+		''|*[!0-9]*) LOG_RATE=30 ;;
+	esac
+	[ "$LOG_RATE" -ge 1 ] && [ "$LOG_RATE" -le 1000 ] || LOG_RATE=30
+}
+
+valid_ipv4() {
+	local ip="$1" old_ifs octet
+	case "$ip" in
+		''|*[!0-9.]*) return 1 ;;
+	esac
+	old_ifs="$IFS"
+	IFS=.
+	set -- $ip
+	IFS="$old_ifs"
+	[ "$#" -eq 4 ] || return 1
+	for octet in "$@"; do
+		[ -n "$octet" ] && [ "$octet" -le 255 ] || return 1
+	done
+	return 0
+}
+
+resolve_devices() {
+	local network device
+	DEVICES=""
+	for network in $NETWORKS; do
+		device=""
+		network_get_device device "$network"
+		case "$device" in
+			''|*[!A-Za-z0-9_.-]*) continue ;;
+		esac
+		case " $DEVICES " in
+			*" $device "*) ;;
+			*) DEVICES="${DEVICES}${DEVICES:+ }$device" ;;
+		esac
+	done
+	[ -n "$DEVICES" ]
+}
+
+build_interface_match() {
+	local device quoted=""
+	for device in $DEVICES; do
+		quoted="${quoted}${quoted:+, }\"$device\""
+	done
+	IF_MATCH="iifname { $quoted }"
+}
+
+remove_rules() {
+	"$NFT" list table ip "$TABLE" >/dev/null 2>&1 || return 0
+	"$NFT" delete table ip "$TABLE"
+}
+
+apply_rules() {
+	load_settings
+
+	if [ "$ENABLED" != "1" ]; then
+		remove_rules
+		return $?
+	fi
+
+	if ! valid_ipv4 "$FAKE_IP"; then
+		logger -t sidestore-loopback "Invalid fake_ip: $FAKE_IP"
+		return 1
+	fi
+	if ! resolve_devices; then
+		logger -t sidestore-loopback "No usable device found for networks: $NETWORKS"
+		return 1
+	fi
+	build_interface_match
+
+	local tmp
+	tmp="$(mktemp /tmp/sidestore-loopback.XXXXXX)" || return 1
+	{
+		echo "table ip $TABLE {"
+		echo "    chain prerouting {"
+		echo "        type filter hook prerouting priority -350; policy accept;"
+		if [ "$LOG_ENABLED" = "1" ]; then
+			echo "        $IF_MATCH ip daddr $FAKE_IP limit rate $LOG_RATE/minute burst $LOG_RATE packets log prefix \"sslp \" level info"
+		fi
+		echo "        $IF_MATCH ip daddr $FAKE_IP counter ip daddr set ip saddr ip saddr set $FAKE_IP notrack"
+		echo "    }"
+		echo "}"
+	} > "$tmp"
+
+	if ! "$NFT" -c -f "$tmp"; then
+		logger -t sidestore-loopback "Generated nftables rules failed validation"
+		rm -f "$tmp"
+		return 1
+	fi
+
+	remove_rules || {
+		rm -f "$tmp"
+		return 1
+	}
+	if ! "$NFT" -f "$tmp"; then
+		rm -f "$tmp"
+		remove_rules >/dev/null 2>&1
+		logger -t sidestore-loopback "Failed to install nftables rules"
+		return 1
+	fi
+	rm -f "$tmp"
+	logger -t sidestore-loopback "Loopback active for $FAKE_IP on $DEVICES"
+}
+
+show_status() {
+	load_settings
+	local active=0 autostart=0
+	"$NFT" list table ip "$TABLE" >/dev/null 2>&1 && active=1
+	[ -L "/etc/rc.d/S95sidestore-loopback" ] && autostart=1
+	resolve_devices >/dev/null 2>&1
+	printf 'version=%s\n' "$VERSION"
+	printf 'active=%s\n' "$active"
+	printf 'enabled=%s\n' "$ENABLED"
+	printf 'autostart=%s\n' "$autostart"
+	printf 'fake_ip=%s\n' "$FAKE_IP"
+	printf 'networks=%s\n' "$NETWORKS"
+	printf 'devices=%s\n' "$DEVICES"
+	printf 'logging=%s\n' "$LOG_ENABLED"
+	printf 'log_rate=%s\n' "$LOG_RATE"
+}
+
+show_logs() {
+	local lines="${1:-200}"
+	case "$lines" in
+		''|*[!0-9]*) lines=200 ;;
+	esac
+	[ "$lines" -ge 1 ] && [ "$lines" -le 1000 ] || lines=200
+	/sbin/logread -e sslp 2>/dev/null | tail -n "$lines"
+}
+
+case "${1:-status}" in
+	apply|start|restart|reload)
+		apply_rules
+		;;
+	stop|remove|flush)
+		remove_rules
+		;;
+	status)
+		show_status
+		;;
+	logs)
+		show_logs "$2"
+		;;
+	rules)
+		"$NFT" list table ip "$TABLE"
+		;;
+	*)
+		echo "Usage: $0 {apply|stop|status|logs [lines]|rules}" >&2
+		exit 2
+		;;
+esac
