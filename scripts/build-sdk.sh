@@ -50,11 +50,11 @@ if [ ! -d "$SDK_DIR" ]; then
 fi
 
 cd "$SDK_DIR"
-./scripts/feeds update -a
-./scripts/feeds install -a
-rm -rf "package/sslp"
-mkdir -p "package/sslp"
-cp -a "$ROOT/$PACKAGE/." "package/sslp/"
+./scripts/feeds update base packages luci
+./scripts/feeds install lua luci-base
+printf '\nsrc-link sslp %s\n' "$ROOT" >> feeds.conf
+./scripts/feeds update sslp
+./scripts/feeds install -a -p sslp
 
 make defconfig
 {
@@ -62,7 +62,7 @@ make defconfig
 	echo "CONFIG_PACKAGE_$I18N_PACKAGE=m"
 } >> .config
 make defconfig
-make -j"$(nproc)" package/sslp/compile V=s
+make -j"$(nproc)" "package/feeds/sslp/$PACKAGE/compile" V=s
 
 rm -f "$ROOT/artifacts/$FORMAT"/*
 mapfile -t OUTPUTS < <(rg --files bin/packages | rg "/($PACKAGE|$I18N_PACKAGE)[^/]*\.(ipk|apk)$")

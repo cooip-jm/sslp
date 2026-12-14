@@ -101,6 +101,11 @@ apply_rules() {
 
 	local tmp
 	tmp="$(mktemp /tmp/sidestore-loopback.XXXXXX)" || return 1
+	if "$NFT" list table ip "$TABLE" >/dev/null 2>&1; then
+		echo "delete table ip $TABLE" > "$tmp"
+	else
+		: > "$tmp"
+	fi
 	{
 		echo "table ip $TABLE {"
 		echo "    chain prerouting {"
@@ -111,22 +116,11 @@ apply_rules() {
 		echo "        $IF_MATCH ip daddr $FAKE_IP counter ip daddr set ip saddr ip saddr set $FAKE_IP notrack"
 		echo "    }"
 		echo "}"
-	} > "$tmp"
+	} >> "$tmp"
 
-	if ! "$NFT" -c -f "$tmp"; then
-		logger -t sidestore-loopback "Generated nftables rules failed validation"
+	if ! "$NFT" -c -f "$tmp" || ! "$NFT" -f "$tmp"; then
 		rm -f "$tmp"
-		return 1
-	fi
-
-	remove_rules || {
-		rm -f "$tmp"
-		return 1
-	}
-	if ! "$NFT" -f "$tmp"; then
-		rm -f "$tmp"
-		remove_rules >/dev/null 2>&1
-		logger -t sidestore-loopback "Failed to install nftables rules"
+		logger -t sidestore-loopback "Failed to validate or install nftables rules; previous rules were preserved"
 		return 1
 	fi
 	rm -f "$tmp"
@@ -135,10 +129,17 @@ apply_rules() {
 
 show_status() {
 	load_settings
-	local active=0 autostart=0
+	local active=0 autostart=0 packets=0 bytes=0 counters=""
 	"$NFT" list table ip "$TABLE" >/dev/null 2>&1 && active=1
 	[ -L "/etc/rc.d/S95sidestore-loopback" ] && autostart=1
 	resolve_devices >/dev/null 2>&1
+	if [ "$active" = "1" ]; then
+		counters="$("$NFT" list chain ip "$TABLE" prerouting 2>/dev/null | sed -n 's/.*counter packets \([0-9][0-9]*\) bytes \([0-9][0-9]*\).*/\1 \2/p' | head -n 1)"
+		if [ -n "$counters" ]; then
+			packets="${counters%% *}"
+			bytes="${counters##* }"
+		fi
+	fi
 	printf 'version=%s\n' "$VERSION"
 	printf 'active=%s\n' "$active"
 	printf 'enabled=%s\n' "$ENABLED"
@@ -148,6 +149,8 @@ show_status() {
 	printf 'devices=%s\n' "$DEVICES"
 	printf 'logging=%s\n' "$LOG_ENABLED"
 	printf 'log_rate=%s\n' "$LOG_RATE"
+	printf 'packets=%s\n' "$packets"
+	printf 'bytes=%s\n' "$bytes"
 }
 
 show_logs() {

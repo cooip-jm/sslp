@@ -23,8 +23,8 @@ msgstr "设置"
 msgid "Enable loopback"
 msgstr "启用 Loopback"
 
-msgid "Install the nftables reflection rule. Disable StosVPN, LocalDevVPN and other SideStore VPN tunnels on the iOS device to avoid routing conflicts."
-msgstr "安装 nftables 反射规则。请在 iOS 设备上关闭 StosVPN、LocalDevVPN 及其他 SideStore VPN 隧道，避免路由冲突。"
+msgid "Install the nftables reflection rule. In SideStore Connection Config, disable Use Local VPN. Also disable StosVPN, LocalDevVPN and other SideStore VPN tunnels on the iOS device to avoid routing conflicts."
+msgstr "安装 nftables 反射规则。请在 SideStore 的 Connection Config 中关闭 Use Local VPN，并在 iOS 设备上关闭 StosVPN、LocalDevVPN 及其他 SideStore VPN 隧道，避免路由冲突。"
 
 msgid "Allowed networks"
 msgstr "允许的网络"
@@ -112,3 +112,21 @@ msgstr "Loopback 记录"
 
 msgid "Latest sampled kernel log entries (up to 500 lines). Records disappear after a reboot or when the system log ring buffer wraps; this view is for diagnostics, not a complete audit."
 msgstr "显示最新的采样内核日志（最多 500 行）。重启或系统日志环形缓冲区覆盖后记录会消失；此页面用于诊断，不是完整审计日志。"
+
+msgid "Reflected packets"
+msgstr "命中报文"
+
+msgid "Reflected traffic"
+msgstr "回环流量"
+
+msgid "Filter IP or protocol"
+msgstr "筛选 IP 或协议"
+
+msgid "No matching records."
+msgstr "没有匹配的记录。"
+
+msgid "Auto refresh: on"
+msgstr "自动刷新：开启"
+
+msgid "Auto refresh: off"
+msgstr "自动刷新：关闭"

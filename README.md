@@ -11,8 +11,9 @@
 - 使用 nftables 对调 SideStore 数据包的源 / 目的 IPv4 地址，无用户态转发进程。
 - 默认仅允许 `lan`，可选择一个或多个 OpenWrt 网络，避免 WAN 侧触发。
 - 默认虚拟地址 `10.7.0.1`，可按需修改。
-- LuCI 中显示规则状态、网络设备、开机启动状态和版本。
-- LuCI 中查看 Loopback 记录，支持手动刷新最近 500 行。
+- LuCI 中显示规则状态、网络设备、命中包数、回环流量、开机启动状态和版本。
+- LuCI 中查看 Loopback 记录，支持 IP / 协议筛选及每 5 秒自动刷新最近 500 行。
+- 规则通过单个 nft 事务原子替换，失败时保留旧规则。
 - 日志限速采样，只写入内存系统日志，不持续写闪存。
 - 同一个软件包支持所有路由器架构（`PKGARCH := all`）。
 - GitHub Actions 同时构建传统 `ipk` 和新版 OpenWrt `apk`，附简体中文语言包。
@@ -60,10 +61,11 @@ opkg install /tmp/luci-i18n-sidestore-loopback-zh-cn_*_all.ipk
 ## SideStore 使用步骤
 
 1. 将 iPhone / iPad 连接到路由器的 LAN Wi-Fi。
-2. 关闭 iOS 上的 **StosVPN、LocalDevVPN、SideStore WireGuard** 等同类隧道，避免抢占 `10.7.0.0/24` 路由。
-3. 确认插件中“规则状态”为“已启用”，默认地址为 `10.7.0.1`，允许网络包含设备所在的 `lan`。
-4. 打开 SideStore，安装或刷新应用。
-5. 如有问题，在插件的 **Loopback 记录** 区域点击“刷新记录”。
+2. 在 SideStore 的 **Connection Config** 中关闭 **Use Local VPN**。
+3. 关闭 iOS 上的 **StosVPN、LocalDevVPN、SideStore WireGuard** 等同类隧道，避免抢占 `10.7.0.0/24` 路由。
+4. 确认插件中“规则状态”为“已启用”，默认地址为 `10.7.0.1`，允许网络包含设备所在的 `lan`。
+5. 打开 SideStore，安装或刷新应用。
+6. 如有问题，在插件的 **Loopback 记录** 区域查看自动刷新的记录，或点击“刷新记录”。
 
 离开此局域网后，路由器无法代替 iOS 本机 VPN；外出时仍需使用 SideStore 支持的其他通道。
 
@@ -153,5 +155,6 @@ opkg remove luci-i18n-sidestore-loopback-zh-cn luci-app-sidestore-loopback
 
 - [SideStore / StosVPN](https://github.com/SideStore/StosVPN)：Loopback 数据包反射思路。
 - [xddxdd/sidestore-vpn](https://github.com/xddxdd/sidestore-vpn)：Linux 与 nftables 实现参考。
+- [LitchiCherry/loopbackviawifi](https://github.com/LitchiCherry/loopbackviawifi)：原子规则替换、统计和 SideStore 配置参考。
 
 本项目使用 [MIT License](LICENSE)。
