@@ -54,7 +54,15 @@ cd "$SDK_DIR"
 ./scripts/feeds install lua luci-base
 printf '\nsrc-link sslp %s\n' "$ROOT" >> feeds.conf
 ./scripts/feeds update sslp
+echo '--- SSLP feed index ---'
+cat feeds/sslp.index
+if ! rg -q "^Package: $PACKAGE$" feeds/sslp.index; then
+	echo "The $PACKAGE feed index entry is missing" >&2
+	exit 1
+fi
 ./scripts/feeds install -a -p sslp
+echo '--- SSLP feed links ---'
+ls -la "package/feeds/sslp"
 
 make defconfig
 {

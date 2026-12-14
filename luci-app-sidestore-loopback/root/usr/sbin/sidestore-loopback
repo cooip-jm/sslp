@@ -111,7 +111,7 @@ apply_rules() {
 		echo "    chain prerouting {"
 		echo "        type filter hook prerouting priority -350; policy accept;"
 		if [ "$LOG_ENABLED" = "1" ]; then
-			echo "        $IF_MATCH ip daddr $FAKE_IP limit rate $LOG_RATE/minute burst $LOG_RATE packets log prefix \"sslp \" level info"
+			echo "        $IF_MATCH ip daddr $FAKE_IP limit rate $LOG_RATE/minute burst $LOG_RATE packets log prefix \"sslp \" level warn"
 		fi
 		echo "        $IF_MATCH ip daddr $FAKE_IP counter ip daddr set ip saddr ip saddr set $FAKE_IP notrack"
 		echo "    }"
